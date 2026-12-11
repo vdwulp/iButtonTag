@@ -29,7 +29,7 @@ jobs:
       - name: Setup Arduino CLI
         uses: arduino/setup-arduino-cli@v2
         with:
-          version: 0.x
+          version: 0.35.3
 
       - name: Configure Arduino CLI and install cores
         run: |
