@@ -85,6 +85,25 @@ jobs:
           export ARDUINO_CI_SELECTED_BOARD="arduino:avr:uno"
           bundle exec arduino_ci.rb --skip-examples-compilation
 
+      - name: Collect coverage for codecov.io
+        run: |
+          lcov --capture \
+               --directory .arduino_ci \
+               --output-file coverage.info \
+               --ignore-errors mismatch,empty
+          lcov --remove coverage.info \
+               '*/arduino_ci/*' '*/OneWire/*' '*/usr/*' '*/test/*' \
+               --output-file coverage.info \
+               --ignore-errors unused,empty
+          lcov --list coverage.info || echo "No coverage data to list"
+
+      - uses: codecov/codecov-action@v7
+        with:
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' && true || false }}
+          files: ./coverage.info
+          plugins: noop
+          disable_search: true
+
       - name: Compile all sketches for AVR platform
         run: |
           # Compile all sketches for AVR platform (Arduino Uno), excluding ESP-WebServer

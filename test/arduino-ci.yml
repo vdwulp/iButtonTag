@@ -1,3 +1,10 @@
+# Enable gcov for codecov.io
+platforms:
+  uno:
+    gcc:
+      flags:
+        - "--coverage"
+
 # Compilation settings
 compile:
   platforms:
