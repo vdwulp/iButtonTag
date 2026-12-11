@@ -6,12 +6,18 @@ on:
       - '**.h'
       - '**.cpp'
       - '**.ino'
+      - 'test/**'
+      - 'library.*'
+      - '.github/workflows/arduino-ci.yml'
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -19,12 +25,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-avr avr-libc
-
-      - name: Create required directories
-        run: |
-          mkdir -p $GITHUB_WORKSPACE/libraries
-          mkdir -p $GITHUB_WORKSPACE/.arduino15
-          mkdir -p $GITHUB_WORKSPACE/Arduino
 
       - name: Setup Arduino CLI
         uses: arduino/setup-arduino-cli@v2
@@ -78,10 +78,6 @@ jobs:
           cp ./test/arduino-ci.gemfile Gemfile
           cp ./test/arduino-ci.yml .arduino-ci.yml
           bundle install
-
-      - name: List repository contents (for debugging)
-        run: |
-          ls -R
 
       - name: Run tests (skip example compilation)
         run: |
