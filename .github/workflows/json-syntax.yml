@@ -13,6 +13,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: json-syntax-check
-        uses: limitusus/json-syntax-check@v1
+        uses: limitusus/json-syntax-check@v2.0.3
         with:
           pattern: "\\.json$"
