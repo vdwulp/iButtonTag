@@ -31,11 +31,11 @@ iButtonCode newcode = { 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF };
  *          there is just one probe or iButton connected to the data line when
  *          trying to write.
  */
-void setup(void) {
+void setup() {
 
   // Start serial port
-  Serial.begin(9600);
-  Serial.println("iButtonTag Library Demo");
+  Serial.begin( 9600 );
+  Serial.println( "iButtonTag Library Demo" );
   Serial.println();
 
   // Try to read old iButtonCode until a tag is present
@@ -67,8 +67,8 @@ void setup(void) {
 
   // Evaluate success/failure based on returned status
   Serial.print( "Writing procedure finished " );
-  if ( status == 1 ) Serial.print( "successfully");
-  else Serial.print( "with an error" ) ;
+  if ( status == 1 ) Serial.print( "successfully" );
+  else Serial.print( "with an error" );
   Serial.print( " (status " );
   Serial.print( status );
   Serial.println( ")" );
@@ -94,7 +94,7 @@ void setup(void) {
  * We want the new identification code written to the iButtonTag only once.
  * Therefore, all example code is in the setup function. No looping.
  */
-void loop(void) {
+void loop() {
 
   // Empty
 

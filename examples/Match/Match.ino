@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 12, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -15,7 +15,7 @@ iButtonTag ibutton( PIN_PROBE );
 /*
  * The setup function.
  */
-void setup( void ) {
+void setup() {
 
   // Start serial port
   Serial.begin( 9600 );
@@ -26,9 +26,8 @@ void setup( void ) {
 /*
  * Main function, read identification code of an iButton tag and check for match
  */
-void loop(void)
-{
-  
+void loop() {
+
   // Variable to store identification code
   iButtonCode code;
 
@@ -40,10 +39,10 @@ void loop(void)
   int8_t status = ibutton.readCode( code );
 
   if ( status > 0 ) { // iButton code read successfully
-    
+
     Serial.print( "iButton code read: " );
     ibutton.printCode( code ); // Variable _code_ contains the ID-code
-    
+
     // Compare identification code read from the probe to the pre-defined code
     if ( ibutton.equalCode( code, matchcode ) ) {
       Serial.println( " - MATCH FOUND!" );
@@ -52,5 +51,8 @@ void loop(void)
     }
 
   }
+
+  // Wait before next reading
+  delay( 250 );
 
 }

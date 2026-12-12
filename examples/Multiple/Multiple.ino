@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 12, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -15,7 +15,7 @@ iButtonTag ibutton( PIN_PROBE );
 /*
  * The setup function.
  */
-void setup( void ) {
+void setup() {
 
   // Start serial port
   Serial.begin( 9600 );
@@ -31,8 +31,10 @@ void setup( void ) {
  * iButtons are presented at the same time. In this case the identification
  * codes must be read in a different way.
  */
-void loop(void)
-{
+void loop() {
+
+  // Short pause between searches, also applies when no iButton is found
+  delay( 250 );
 
   // Variable to store identification code
   iButtonCode code;
@@ -43,24 +45,20 @@ void loop(void)
                                        // name indicates we're searching for
                                        // (possibly) multiple codes.
   if ( status == 0 ) {
-    Serial.println("No iButton detected");
+    Serial.println( "No iButton detected" );
     return;
   }
-  
-  // Keep trying to get next code until status indicates there are no more codes
-  while ( status = ibutton.nextCode( code ) != 0 ) {
+
+  // Keep trying to get next code until status is 0, indicating no more codes
+  while ( ( status = ibutton.nextCode( code ) ) != 0 ) {
 
     // Variable _status_ will now indicate success/failure
     switch( status ) {
-      
+
       case 1: // Success
         Serial.print( "iButton code read successfully: " );
         ibutton.printCode( code ); // Variable _code_ contains the ID-code
         Serial.println();
-        break;
-
-      case 0: // No iButton
-        Serial.println( "No iButton detected" );
         break;
 
       case -1: // Checksum failed
