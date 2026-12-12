@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 12, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -103,6 +103,10 @@ unittest( iButtonTag_basics ) {
   assertEqual(   0, ibutton.writeCode( codecrcfail, IBUTTON_TM01, false ) );
   assertEqual( -11, ibutton.writeCode( codecrcfail, IBUTTON_UNKNOWN - 1, false ) );
   assertEqual( -11, ibutton.writeCode( codecrcfail, IBUTTON_MAXWRITABLE + 1, false ) );
+
+  // Function writeCode - code is validated before type
+  assertEqual(  -1, ibutton.writeCode( codecrcfail, IBUTTON_UNKNOWN - 1 ) );
+  assertEqual(  -2, ibutton.writeCode( codezero, IBUTTON_MAXWRITABLE + 1 ) );
 
   // Function updateChecksum - last because it changes codecrcfail
   ibutton.updateChecksum( codecrcfail );

@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 12, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -97,7 +97,7 @@ int8_t iButtonTag::testCode( const uint8_t* code ) {
   // are possible, as long as an iButton asserts presence in response to the
   // RESET command.
   // However, sliding around an iButton on a reader may lead to a code of 8 0x00
-  // bytes being 'successfully' read (how? apparently reset is successfull, then
+  // bytes being 'successfully' read (how? apparently reset is successful, then
   // a short occurs?). Then, the CRC8 is also correct (0x00), so this case needs
   // an extra check to raise an error status.
   // Because it _is_ theoretically possible to have a FAMILY CODE of 0x00, we
@@ -110,7 +110,7 @@ int8_t iButtonTag::testCode( const uint8_t* code ) {
   if ( i == 8 ) return -2;
 
   // Identifying code is valid
-  //   - Exit with status 1 valid
+  //   - Exit with status 1 (valid)
   return 1;
 }
 
@@ -251,7 +251,7 @@ int8_t iButtonTag::writeCode( const uint8_t* code,
 /*
  * Performs test to determine if iButton tag is of (re)writable type RW1990v1.
  *
- * This type includes iButton tag models RW1990, RW1990.1, ТM08 and ТM08v2.
+ * This type includes iButton tag models RW1990, RW1990.1, TM08 and TM08v2.
  *
  * Return values:
  *    1 - iButton _is_ of (re)writable type RW1990v1
@@ -344,7 +344,7 @@ int8_t iButtonTag::isWritableTypeRW2004() {
  * Writes new iButtonCode to (re)writable types RW1990V1, RW1990V2 and TM01
  * without checks.
  *
- * These types include iButton tag models RW1990, RW1990.1, ТM08, ТM08v2 (type
+ * These types include iButton tag models RW1990, RW1990.1, TM08, TM08v2 (type
  * IBUTTON_RW1990V1), RW1990v2, RW1990.2 (type IBUTTON_RW1990V2), TM01 and TM01C
  * (type IBUTTON_TM01).
  *

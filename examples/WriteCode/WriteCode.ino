@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 12, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -18,8 +18,8 @@ iButtonCode oldcode, currentcode;
 iButtonCode newcode = { 0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF };
 
 /*
- * Some iButton tags are (re)writeble. The iButtonTag library supports writing a
- * new identification code to models like RW1990, RW1990.1, ТM08, ТM08v2,
+ * Some iButton tags are (re)writable. The iButtonTag library supports writing a
+ * new identification code to models like RW1990, RW1990.1, TM08, TM08v2,
  * RW1990v2, RW1990.2, RW2004, TM2004, TM01 and TM01C.
  *
  * This example shows how a new identification code is written to these iButton
@@ -79,7 +79,7 @@ void setup(void) {
   ibutton.printCode( currentcode );
   Serial.println();
 
-  // Evaluate success/failure based on iButtoncode read from tag
+  // Evaluate success/failure based on iButtonCode read from tag
   Serial.print( "Current code on tag *is" );
   if ( !ibutton.equalCode( oldcode, currentcode ) ) Serial.print( " not" );
   Serial.println( "* the same as before writing" );
