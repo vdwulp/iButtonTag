@@ -46,7 +46,7 @@ Indicates _TM01_ iButton tag type. Argument to [writeCode](#writeCode). Because 
 
 <a id="IBUTTON_MAXWRITABLE"></a>
 ### IBUTTON_MAXWRITABLE
-Indicates the maximum value of an iButton tag type constant. Can be used to determine if a tag type value is in valid range.
+Indicates the maximum value of an iButton tag type constant. Valid tag type values range from [IBUTTON_UNKNOWN](#IBUTTON_UNKNOWN) up to and including this value. Can be used to determine if a tag type value is in valid range.
 
 ## Functions
 
@@ -226,7 +226,7 @@ Example [WriteCode](https://vdwulp.github.io/iButtonTag/examples.html#WriteCode)
 | type | name | description |
 |:-----|:-----|:------------|
 | [iButtonCode](#iButtonCode) | code | Code to be written. |
-| int8_t | type | iButton (re)writable tag type, use library constants. Default value is [IBUTTON_UNKNOWN](#IBUTTON_UNKNOWN). |
+| int8_t | type | iButton (re)writable tag type, use library constants. Valid range is from [IBUTTON_UNKNOWN](#IBUTTON_UNKNOWN) to [IBUTTON_MAXWRITABLE](#IBUTTON_MAXWRITABLE). Default value is [IBUTTON_UNKNOWN](#IBUTTON_UNKNOWN), which auto-detects the type. |
 | bool | check | Setting to _false_ disables most checking done before trying to write. Default value is _true_. |
 
 **Returns _type int8_t_ - grouped values**

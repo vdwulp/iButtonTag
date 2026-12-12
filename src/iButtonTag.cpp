@@ -186,7 +186,8 @@ int8_t iButtonTag::writeCode( const uint8_t* code,
   }
 
   // Check valid type argument - always
-  if ( type > IBUTTON_MAXWRITABLE ) return -11;    // Type out of range
+  if ( type < IBUTTON_UNKNOWN || type > IBUTTON_MAXWRITABLE )
+    return -11;                                // Type out of range
 
   // Find out / check writable type
   if ( type == IBUTTON_UNKNOWN ) {             // Run auto-detection routine
@@ -211,7 +212,6 @@ int8_t iButtonTag::writeCode( const uint8_t* code,
         if ( val == -1 ) return 0;
         break;
       case IBUTTON_TM01: break;                // Non-detectable type, allow
-      default: return -11;                     // Type out of range
     }
   }
 
@@ -226,16 +226,18 @@ int8_t iButtonTag::writeCode( const uint8_t* code,
     case IBUTTON_TM01:
       if ( writeCodeCommon( code, 0xC1 ) == 0 ) return 0;
       break;
-    case IBUTTON_RW2004:
+    case IBUTTON_RW2004: {
       int8_t status = writeCodeRW2004( code );
       if ( status < 1 ) return status;
       break;
+    }
   }
 
   // Writing procedure finished, check success if checking is on
   if ( check ) {
     iButtonCode result;
-    readCode( result );
+    val = readCode( result );
+    if ( val == 0 ) return 0;                  // No iButton detected
     if ( !equalCode( result, code ) ) return -21;
   }
 
@@ -334,7 +336,7 @@ int8_t iButtonTag::isWritableTypeRW2004() {
     _wire -> read(); // Read byte from status register
     if ( _wire -> reset() == 0 ) return -1;
     result = 1;
-  }  
+  }
   return result;
 }
 
@@ -416,7 +418,7 @@ int8_t iButtonTag::writeCodeRW2004( const uint8_t* code ) {
  * Writes a byte to the data line with a delay after each bit.
  *
  * By default the byte is written _as is_, if indicated all bits are inverted.
- * 
+ *
  * The data line stays _high_ after this function. Calling procedures should
  * perform other actions on the data line or _depower_.
  */
@@ -426,7 +428,7 @@ void iButtonTag::writeByteDelayed( uint8_t b, bool invert /* = false */ ) {
   // Write all bits with a delay LSB-first
   for ( uint8_t mask = 0x01; mask; mask <<= 1 ) {
     writeBitDelayed( ( mask & b ) ? 1 : 0 );
-  }  
+  }
 }
 
 /*
