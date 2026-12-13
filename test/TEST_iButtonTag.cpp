@@ -1,4 +1,4 @@
-// SA van der Wulp         | December 12, 2026
+// SA van der Wulp         | December 13, 2026
 // Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
@@ -111,6 +111,56 @@ unittest( iButtonTag_basics ) {
   // Function updateChecksum - last because it changes codecrcfail
   ibutton.updateChecksum( codecrcfail );
   assertTrue( ibutton.equalCode( codecrc, codecrcfail ) );
+
+}
+
+// Helper for the copy unittest
+// Takes the argument by value, so a copy is made and destroyed on return
+static void byValue( iButtonTag t ) {}
+
+unittest( iButtonTag_copy ) {
+
+  // Variables
+  iButtonCode code, codezero;
+
+  // Fill predefined codes
+  for( uint8_t i = 0; i < 8; i++ ) {
+    code[i] = 0x00;
+    codezero[i] = 0x00;
+  }
+
+  // Simulate iButtonTag on PIN 2
+  iButtonTag ibutton( 2 );
+
+  // Pass by value - the copy is destroyed when byValue returns
+  byValue( ibutton );
+  assertEqual( 0, ibutton.readCode( code ) );         // No iButton detected
+  assertTrue( ibutton.equalCode( code, codezero ) );
+
+  // Copy construction - the copy is destroyed at the end of the block
+  {
+    iButtonTag copy = ibutton;
+    assertEqual( 0, copy.readCode( code ) );          // No iButton detected
+  }
+  assertEqual( 0, ibutton.readCodes() );              // No iButton detected
+  assertEqual( 0, ibutton.nextCode( code ) );         // No iButton detected
+
+  // Temporary and array initialization
+  {
+    iButtonTag t = iButtonTag( 2 );
+    iButtonTag tags[] = { iButtonTag( 2 ), iButtonTag( 3 ) };
+    assertEqual( 0, t.readCode( code ) );             // No iButton detected
+    assertEqual( 0, tags[0].readCode( code ) );       // No iButton detected
+    assertEqual( 0, tags[1].readCode( code ) );       // No iButton detected
+  }
+
+  // Copy assignment - the assigned object is destroyed at the end of the block
+  {
+    iButtonTag assigned( 3 );
+    assigned = ibutton;
+    assertEqual( 0, assigned.readCode( code ) );      // No iButton detected
+  }
+  assertEqual( 0, ibutton.readCode( code ) );         // No iButton detected
 
 }
 

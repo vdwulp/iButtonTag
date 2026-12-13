@@ -1,5 +1,5 @@
-// SA van der Wulp    | April 14, 2025
-// Copyright (c) 2025 | MIT License
+// SA van der Wulp         | December 13, 2026
+// Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
 
@@ -25,9 +25,8 @@ typedef uint8_t iButtonCode[8];
 class iButtonTag {
 
   public:
-    // Constructor / destructor
+    // Constructor
     iButtonTag( uint8_t );
-    ~iButtonTag() { delete _wire; };
 
     // Functions
     int8_t readCode( uint8_t*, bool = false );
@@ -46,7 +45,7 @@ class iButtonTag {
 
   private:
     // OneWire instance
-    OneWire* _wire;
+    OneWire _wire;
 
     // Functions for writing
     int8_t isWritableTypeRW1990V1();
