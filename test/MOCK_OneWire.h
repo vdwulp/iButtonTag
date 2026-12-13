@@ -19,7 +19,6 @@ public:
     return state().resetResult;
   }
 
-  void write( uint8_t ) {}
   void write( uint8_t value ) {
     state().writeSink = value;
   }
