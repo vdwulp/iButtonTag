@@ -1,4 +1,4 @@
-// SA van der Wulp         | December 12, 2026
+// SA van der Wulp         | December 13, 2026
 // Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
@@ -20,9 +20,7 @@
  *
  * See https://vdwulp.github.io/iButtonTag/REFERENCE.html#constructor
  */
-iButtonTag::iButtonTag( uint8_t pin ) {
-  _wire = new OneWire( pin );
-}
+iButtonTag::iButtonTag( uint8_t pin ) : _wire( pin ) {}
 
 /*
  * Reads one single iButtonCode from the data line.
@@ -34,14 +32,14 @@ int8_t iButtonTag::readCode( uint8_t* code, bool old /* = false */ ) {
   // - Connected devices will assert presence with a pulse
   // - Returns 1 if at least one device is present, 0 otherwise
   // - Exit with status 0 when no device asserted presence
-  if ( _wire -> reset() == 0 ) return 0;
+  if ( _wire.reset() == 0 ) return 0;
 
   // Issue READ ROM command to the data line
   // - 0x33 is protocol standard
   // - 0x0F for compatibility with DS1990
-  _wire -> write( old ? 0x0F : 0x33 );
+  _wire.write( old ? 0x0F : 0x33 );
   // Read 8 bytes of identifying code
-  for ( uint8_t i = 0; i < 8; i++ ) code[i] = _wire -> read();
+  for ( uint8_t i = 0; i < 8; i++ ) code[i] = _wire.read();
 
   // Test the identifying code and return result
   return testCode( code );
@@ -57,10 +55,10 @@ int8_t iButtonTag::readCodes() {
   // - Connected devices will assert presence with a pulse
   // - Returns 1 if at least one device is present, 0 otherwise
   // - Exit with status 0 when no device asserted presence
-  if ( _wire -> reset() == 0 ) return 0;
+  if ( _wire.reset() == 0 ) return 0;
 
   // Reset search domain on data line
-  _wire -> reset_search();
+  _wire.reset_search();
 
   return 1;
 }
@@ -74,7 +72,7 @@ int8_t iButtonTag::nextCode( uint8_t* code ) {
   // Search for the next iButtonCode on data line
   // - Returns 1 when a code is found, 0 when there are no more iButtons
   // - Exit with status 0 when no more iButtons are detected
-  if ( _wire -> search( code ) == 0 ) return 0;
+  if ( _wire.search( code ) == 0 ) return 0;
 
   // Test the identifying code and return result
   return testCode( code );
@@ -260,16 +258,16 @@ int8_t iButtonTag::writeCode( const uint8_t* code,
  */
 int8_t iButtonTag::isWritableTypeRW1990V1() {
   // Write flag value 1 (writing disabled)
-  if ( _wire -> reset() == 0 ) return -1;
-  _wire -> write( 0xD1 );
+  if ( _wire.reset() == 0 ) return -1;
+  _wire.write( 0xD1 );
   writeBitDelayed( 1 );
 
   // Read flag command
-  if ( _wire -> reset() == 0 ) return -1;
-  _wire -> write( 0xB5 );
+  if ( _wire.reset() == 0 ) return -1;
+  _wire.write( 0xB5 );
 
   // Read response and determine result
-  if ( _wire -> read() == 0xFE ) return 1;
+  if ( _wire.read() == 0xFE ) return 1;
   return 0;
 }
 
@@ -285,21 +283,21 @@ int8_t iButtonTag::isWritableTypeRW1990V1() {
  */
 int8_t iButtonTag::isWritableTypeRW1990V2() {
   // Write flag value 1 (writing enabled)
-  if ( _wire -> reset() == 0 ) return -1;
-  _wire -> write( 0x1D );
+  if ( _wire.reset() == 0 ) return -1;
+  _wire.write( 0x1D );
   writeBitDelayed( 1 );
 
   // Read flag command
-  if ( _wire -> reset() == 0 ) return -1;
-  _wire -> write( 0x1E );
+  if ( _wire.reset() == 0 ) return -1;
+  _wire.write( 0x1E );
 
   // Read response and determine result
-  if ( _wire -> read() == 0xFE ) {
+  if ( _wire.read() == 0xFE ) {
     // Restore write flag value 0 (writing disabled)
-    if ( _wire -> reset() == 0 ) return -1;
-    _wire -> write( 0x1D );
+    if ( _wire.reset() == 0 ) return -1;
+    _wire.write( 0x1D );
     writeBitDelayed( 0 );
-    _wire -> depower();
+    _wire.depower();
     return 1;
   }
   return 0;
@@ -326,15 +324,15 @@ int8_t iButtonTag::isWritableTypeRW2004() {
 
   // Send command
   uint8_t seq[3] = { 0xAA, 0x00, 0x00 };
-  if ( _wire -> reset() == 0 ) return -1;
-  for ( uint8_t i = 0; i < 3; i++ ) _wire -> write( seq[i] );
+  if ( _wire.reset() == 0 ) return -1;
+  for ( uint8_t i = 0; i < 3; i++ ) _wire.write( seq[i] );
 
   // Read response and determine result
   int8_t result = 0;
-  if ( _wire -> read() == OneWire::crc8( seq, 3 ) ) { // CRC8 of command/address
+  if ( _wire.read() == OneWire::crc8( seq, 3 ) ) { // CRC8 of command/address
     // Read another byte and reset
-    _wire -> read(); // Read byte from status register
-    if ( _wire -> reset() == 0 ) return -1;
+    _wire.read(); // Read byte from status register
+    if ( _wire.reset() == 0 ) return -1;
     result = 1;
   }
   return result;
@@ -359,17 +357,17 @@ int8_t iButtonTag::isWritableTypeRW2004() {
 int8_t iButtonTag::writeCodeCommon( const uint8_t* code, uint8_t enablecommand,
                                     bool invert /* = false */ ) {
   // Set flag value to [writing enabled]
-  if ( _wire -> reset() == 0 ) return 0;
-  _wire -> write( enablecommand );
+  if ( _wire.reset() == 0 ) return 0;
+  _wire.write( enablecommand );
   writeBitDelayed( invert ? 0 : 1 );
   // Write code
-  if ( _wire -> reset() == 0 ) return 0;
-  _wire -> write( 0xD5 );
+  if ( _wire.reset() == 0 ) return 0;
+  _wire.write( 0xD5 );
   for ( uint8_t i = 0; i < 8; i++ )
     writeByteDelayed( invert ? ~code[i] : code[i] );
   // Set flag value [writing disabled]
-  if ( _wire -> reset() == 0 ) return 0;
-  _wire -> write( enablecommand );
+  if ( _wire.reset() == 0 ) return 0;
+  _wire.write( enablecommand );
   writeBitDelayed( invert ? 1 : 0 );
   return 1;
 }
@@ -398,17 +396,17 @@ int8_t iButtonTag::writeCodeRW2004( const uint8_t* code ) {
 
   // Send command
   uint8_t seq[3] = { 0x3C, 0x00, 0x00 };
-  if ( _wire -> reset() == 0 ) return 0;
-  for ( uint8_t i = 0; i < 3; i++ ) _wire -> write( seq[i] );
+  if ( _wire.reset() == 0 ) return 0;
+  for ( uint8_t i = 0; i < 3; i++ ) _wire.write( seq[i] );
 
   // Write code byte-by-byte
   for ( uint8_t i = 0; i < 8; i++ ) {
-    _wire -> write( code[i] );   // Write byte
-    _wire -> read();             // Read value - CRC8 (needs testing)
+    _wire.write( code[i] );   // Write byte
+    _wire.read();             // Read value - CRC8 (needs testing)
     delayMicroseconds( 600 );
-    _wire -> write_bit( 1 );     // Program pulse
+    _wire.write_bit( 1 );     // Program pulse
     delay( 50 );
-    if ( _wire -> read() != code[i] ) return -22; // Confirm byte written
+    if ( _wire.read() != code[i] ) return -22; // Confirm byte written
   }
 
   return 1;
@@ -439,7 +437,7 @@ void iButtonTag::writeByteDelayed( uint8_t b, bool invert /* = false */ ) {
  */
 void iButtonTag::writeBitDelayed( uint8_t b ) { // b can only be 0 or 1 !!
   // Write as always
-  _wire -> write_bit( b );
+  _wire.write_bit( b );
   // Delay 10ms - May need as much as 20ms? Or can do with less?
   delay( 10 );
 }

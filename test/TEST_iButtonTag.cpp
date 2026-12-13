@@ -1,4 +1,4 @@
-// SA van der Wulp         | December 12, 2026
+// SA van der Wulp         | December 13, 2026
 // Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
