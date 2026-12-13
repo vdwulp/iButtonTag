@@ -2,9 +2,10 @@
 // Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
+#include <ArduinoUnitTests.h>
+
 #ifdef IBUTTONTAG_MOCK_WIRE
 
-#include <ArduinoUnitTests.h>
 #include <iButtonTag.h>
 
 unittest( iButtonTag_readCode_mock ) {
@@ -77,3 +78,5 @@ unittest( iButtonTag_readCode_mock ) {
 }
 
 #endif // IBUTTONTAG_MOCK_WIRE
+
+unittest_main()
