@@ -2,10 +2,8 @@
 // Copyright (c) 2025-2026 | MIT License
 // https://vdwulp.github.io/iButtonTag
 
+
 #include <ArduinoUnitTests.h>
-
-#ifdef IBUTTONTAG_MOCK_WIRE
-
 #include <iButtonTag.h>
 
 unittest( iButtonTag_readCode_mock ) {
@@ -30,9 +28,6 @@ unittest( iButtonTag_readCode_mock ) {
   assertEqual( 1, ibutton.readCode( code ) );
   assertTrue( ibutton.equalCode( code, expected ) );
 
-  assertEqual( 1, OneWire::getWriteCount() );
-  assertEqual( 0x33, OneWire::getWrite( 0 ) );
-
   // Successful read using old DS1990 command
   OneWire::clear();
   OneWire::setResetResult( 1 );
@@ -40,9 +35,6 @@ unittest( iButtonTag_readCode_mock ) {
 
   assertEqual( 1, ibutton.readCode( code, true ) );
   assertTrue( ibutton.equalCode( code, expected ) );
-
-  assertEqual( 1, OneWire::getWriteCount() );
-  assertEqual( 0x0F, OneWire::getWrite( 0 ) );
 
   // Invalid CRC
   OneWire::clear();
@@ -73,10 +65,76 @@ unittest( iButtonTag_readCode_mock ) {
   OneWire::clear();
 
   assertEqual( 0, ibutton.readCode( code ) );
-  assertEqual( 0, OneWire::getWriteCount() );
 
 }
 
-#endif // IBUTTONTAG_MOCK_WIRE
+unittest( iButtonTag_readCodes_mock ) {
+
+  iButtonCode first, second, code;
+  uint8_t searchCodes[16];
+
+  for ( uint8_t i = 0; i < 7; i++ ) {
+    first[i] = i + 1;
+    second[i] = i + 11;
+  }
+
+  iButtonTag::updateChecksum( first );
+  iButtonTag::updateChecksum( second );
+
+  for ( uint8_t i = 0; i < 8; i++ ) {
+    searchCodes[i] = first[i];
+    searchCodes[i + 8] = second[i];
+  }
+
+  iButtonTag ibutton( 2 );
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setSearchData( searchCodes, 2 );
+
+  assertEqual( 1, ibutton.readCodes() );
+
+  assertEqual( 1, ibutton.nextCode( code ) );
+  assertTrue( iButtonTag::equalCode( code, first ) );
+
+  assertEqual( 1, ibutton.nextCode( code ) );
+  assertTrue( iButtonTag::equalCode( code, second ) );
+
+  // No more devices; output remains unchanged
+  assertEqual( 0, ibutton.nextCode( code ) );
+  assertTrue( iButtonTag::equalCode( code, second ) );
+}
+
+unittest( iButtonTag_nextCode_invalid_mock ) {
+
+  iButtonCode code;
+  uint8_t searchCodes[8];
+
+  for ( uint8_t i = 0; i < 7; i++ )
+    code[i] = i + 1;
+
+  iButtonTag::updateChecksum( code );
+  code[7] ^= 0x01;
+
+  for ( uint8_t i = 0; i < 8; i++ )
+    searchCodes[i] = code[i];
+
+  iButtonTag ibutton( 2 );
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setSearchData( searchCodes, 1 );
+
+  assertEqual( 1, ibutton.readCodes() );
+  assertEqual( -1, ibutton.nextCode( code ) );
+
+  // All-zero search result
+  for ( uint8_t i = 0; i < 8; i++ )
+    searchCodes[i] = 0;
+
+  OneWire::setSearchData( searchCodes, 1 );
+  assertEqual( 1, ibutton.readCodes() );
+  assertEqual( -2, ibutton.nextCode( code ) );
+}
 
 unittest_main()

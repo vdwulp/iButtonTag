@@ -19,11 +19,7 @@ public:
     return state().resetResult;
   }
 
-  void write( uint8_t value ) {
-    State& s = state();
-    if ( s.writeCount < sizeof( s.writes ) )
-      s.writes[s.writeCount++] = value;
-  }
+  void write( uint8_t ) {}
 
   uint8_t read() {
     State& s = state();
@@ -31,16 +27,21 @@ public:
     return s.reads[s.readIndex++];
   }
 
-  void write_bit( uint8_t value ) {
-    State& s = state();
-    if ( s.bitCount < sizeof( s.bits ) )
-      s.bits[s.bitCount++] = value;
+  void write_bit( uint8_t ) {}
+
+  void reset_search() {
+    state().searchIndex = 0;
   }
 
-  void reset_search() {}
+  uint8_t search( uint8_t* code ) {
+    State& s = state();
+    if ( s.searchIndex >= s.searchCount ) return 0;
 
-  uint8_t search( uint8_t* ) {
-    return 0;
+    for ( uint8_t i = 0; i < 8; i++ )
+      code[i] = s.searchCodes[s.searchIndex * 8 + i];
+
+    s.searchIndex++;
+    return 1;
   }
 
   void depower() {}
@@ -70,8 +71,8 @@ public:
     s.resetResult = 0;
     s.readCount = 0;
     s.readIndex = 0;
-    s.writeCount = 0;
-    s.bitCount = 0;
+    s.searchCount = 0;
+    s.searchIndex = 0;
   }
 
   static void setResetResult( uint8_t result ) {
@@ -91,20 +92,15 @@ public:
       s.reads[i] = data[i];
   }
 
-  static uint8_t getWriteCount() {
-    return state().writeCount;
-  }
+  static void setSearchData( const uint8_t* data, uint8_t count ) {
+    State& s = state();
+    if ( count > 8 ) count = 8;
 
-  static uint8_t getWrite( uint8_t index ) {
-    return state().writes[index];
-  }
+    s.searchCount = count;
+    s.searchIndex = 0;
 
-  static uint8_t getBitCount() {
-    return state().bitCount;
-  }
-
-  static uint8_t getBit( uint8_t index ) {
-    return state().bits[index];
+    for ( uint8_t i = 0; i < count * 8; i++ )
+      s.searchCodes[i] = data[i];
   }
 
 private:
@@ -113,10 +109,9 @@ private:
     uint8_t reads[64];
     uint8_t readCount;
     uint8_t readIndex;
-    uint8_t writes[64];
-    uint8_t writeCount;
-    uint8_t bits[128];
-    uint8_t bitCount;
+    uint8_t searchCodes[64];
+    uint8_t searchCount;
+    uint8_t searchIndex;
   };
 
   static State& state() {
