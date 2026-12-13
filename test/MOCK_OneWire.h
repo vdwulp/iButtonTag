@@ -20,6 +20,9 @@ public:
   }
 
   void write( uint8_t ) {}
+  void write( uint8_t value ) {
+    state().writeSink = value;
+  }
 
   uint8_t read() {
     State& s = state();
@@ -106,6 +109,7 @@ public:
 private:
   struct State {
     uint8_t resetResult;
+    volatile uint8_t writeSink;
     uint8_t reads[64];
     uint8_t readCount;
     uint8_t readIndex;

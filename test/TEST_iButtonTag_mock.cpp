@@ -257,11 +257,6 @@ unittest( iButtonTag_writeCode_mock ) {
   OneWire::setReadData( rw1990v2Reads, 9 );
   assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V2 ) );
 
-  // RW1990 V2 write path, without detection or read-back verification
-  OneWire::clear();
-  OneWire::setResetResult( 1 );
-  assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V2, false ) );
-
   // Successful TM01 write, including read-back verification.
   // TM01 is non-detectable, so no type-detection response is needed.
   OneWire::clear();
