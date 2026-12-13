@@ -79,23 +79,58 @@ jobs:
           cp ./test/arduino-ci.yml .arduino-ci.yml
           bundle install
 
-      - name: Run tests (skip example compilation)
+      - name: Run tests with real OneWire
         run: |
-          # Run arduino_ci for unit tests only (skip example compilation)
+          # Run arduino_ci for unit tests only - Use real OneWire
           export ARDUINO_CI_SELECTED_BOARD="arduino:avr:uno"
           bundle exec arduino_ci.rb --skip-examples-compilation
 
-      - name: Collect coverage for codecov.io
+
+      - name: Capture real OneWire coverage
         run: |
           lcov --capture \
                --directory .arduino_ci \
+               --output-file coverage-real.info \
+               --ignore-errors mismatch,empty
+
+      - name: Run tests with mocked OneWire
+        run: |
+          # Remove previous build and coverage artifacts
+          rm -rf .arduino_ci
+
+          # Switch to mock configuration
+          cp ./test/arduino-ci-mock.yml .arduino-ci.yml
+
+          export ARDUINO_CI_SELECTED_BOARD="arduino:avr:uno"
+          bundle exec arduino_ci.rb --skip-examples-compilation
+
+      - name: Merge coverage and prepare Codecov report
+        run: |
+          # Capture mocked OneWire coverage
+          lcov --capture \
+               --directory .arduino_ci \
+               --output-file coverage-mock.info \
+               --ignore-errors mismatch,empty
+
+          # Merge both coverage reports
+          lcov --add-tracefile coverage-real.info \
+               --add-tracefile coverage-mock.info \
                --output-file coverage.info \
                --ignore-errors mismatch,empty
+
+          # Exclude external sources and test files
           lcov --remove coverage.info \
                '*/arduino_ci/*' '*/OneWire/*' '*/usr/*' '*/test/*' \
-               --output-file coverage.info \
+               --output-file coverage-filtered.info \
                --ignore-errors unused,empty
+
+          mv coverage-filtered.info coverage.info
+
+          # Display final coverage
           lcov --list coverage.info || echo "No coverage data to list"
+
+          # Restore the original Arduino-CI configuration
+          cp ./test/arduino-ci.yml .arduino-ci.yml
 
       - uses: codecov/codecov-action@v7
         with:

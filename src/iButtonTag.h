@@ -8,7 +8,12 @@
 
 // Includes
 #include <inttypes.h>
-#include <OneWire.h>
+
+#ifdef IBUTTONTAG_MOCK_WIRE
+  #include "../test/MOCK_OneWire.h"
+#else
+  #include <OneWire.h>
+#endif
 
 // Constants for iButton (re)writable tag types
 #define IBUTTON_UNKNOWN     0
