@@ -137,4 +137,170 @@ unittest( iButtonTag_nextCode_invalid_mock ) {
   assertEqual( -2, ibutton.nextCode( code ) );
 }
 
+unittest( iButtonTag_detectWritableType_mock ) {
+
+  iButtonTag ibutton( 2 );
+
+  // Detect RW1990 V1
+  uint8_t rw1990v1Response[] = { 0xFE };
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw1990v1Response, 1 );
+
+  assertEqual( IBUTTON_RW1990V1, ibutton.detectWritableType() );
+
+  // Detect RW1990 V2
+  // The first response rejects V1; the second identifies V2.
+  uint8_t rw1990v2Response[] = { 0x00, 0xFE };
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw1990v2Response, 2 );
+
+  assertEqual( IBUTTON_RW1990V2, ibutton.detectWritableType() );
+
+  // Detect RW2004
+  uint8_t rw2004Command[] = { 0xAA, 0x00, 0x00 };
+  uint8_t rw2004Response[] = {
+    0x00,
+    0x00,
+    OneWire::crc8( rw2004Command, 3 ),
+    0x00
+  };
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw2004Response, 4 );
+
+  assertEqual( IBUTTON_RW2004, ibutton.detectWritableType() );
+
+  // No supported writable type detected
+  rw2004Response[2] ^= 0x01;
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw2004Response, 4 );
+
+  assertEqual( IBUTTON_UNKNOWN, ibutton.detectWritableType() );
+
+  // No iButton present
+  OneWire::clear();
+  OneWire::setResetResult( 0 );
+
+  assertEqual( -1, ibutton.detectWritableType() );
+}
+
+unittest( iButtonTag_writeCode_mock ) {
+
+  iButtonCode code;
+  for ( uint8_t i = 0; i < 7; i++ )
+    code[i] = i + 1;
+  iButtonTag::updateChecksum( code );
+
+  iButtonTag ibutton( 2 );
+
+  // Invalid CRC
+  code[7] ^= 0x01;
+  assertEqual( -1, ibutton.writeCode( code ) );
+  code[7] ^= 0x01;
+
+  // All-zero code
+  iButtonCode zeroCode;
+  for ( uint8_t i = 0; i < 8; i++ )
+    zeroCode[i] = 0;
+  assertEqual( -2, ibutton.writeCode( zeroCode ) );
+
+  // Type argument outside supported range
+  assertEqual( -11, ibutton.writeCode( code, -1, false ) );
+  assertEqual( -11, ibutton.writeCode(
+    code, IBUTTON_MAXWRITABLE + 1, false ) );
+
+  // No tag present during automatic detection
+  OneWire::clear();
+  assertEqual( 0, ibutton.writeCode( code ) );
+
+  // Tag present, but automatic detection finds no supported type
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  assertEqual( -12, ibutton.writeCode( code ) );
+
+  // Explicit type does not match the detected tag
+  uint8_t noMatch[] = { 0x00 };
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( noMatch, 1 );
+  assertEqual( -13, ibutton.writeCode( code, IBUTTON_RW1990V1 ) );
+
+  // Explicit type, but no tag present
+  OneWire::clear();
+  assertEqual( 0, ibutton.writeCode( code, IBUTTON_RW1990V1 ) );
+
+  // Successful RW1990 V1 write, including read-back verification
+  uint8_t rw1990v1Reads[9];
+  rw1990v1Reads[0] = 0xFE;  // Type detection response
+  for ( uint8_t i = 0; i < 8; i++ )
+    rw1990v1Reads[i + 1] = code[i];
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw1990v1Reads, 9 );
+  assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V1 ) );
+
+  // Successful RW1990 V2 write, including read-back verification
+  uint8_t rw1990v2Reads[9];
+  rw1990v2Reads[0] = 0xFE;  // Type detection response
+  for ( uint8_t i = 0; i < 8; i++ )
+    rw1990v2Reads[i + 1] = code[i];
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw1990v2Reads, 9 );
+  assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V2 ) );
+
+  // Successful TM01 write, including read-back verification.
+  // TM01 is non-detectable, so no type-detection response is needed.
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( code, 8 );
+  assertEqual( 1, ibutton.writeCode( code, IBUTTON_TM01 ) );
+
+  // Write completes, but read-back returns a different valid code
+  iButtonCode differentCode;
+  for ( uint8_t i = 0; i < 7; i++ )
+    differentCode[i] = code[i] + 1;
+  iButtonTag::updateChecksum( differentCode );
+
+  uint8_t verifyReads[9];
+  verifyReads[0] = 0xFE;  // Type detection response
+  for ( uint8_t i = 0; i < 8; i++ )
+    verifyReads[i + 1] = differentCode[i];
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( verifyReads, 9 );
+  assertEqual( -21, ibutton.writeCode( code, IBUTTON_RW1990V1 ) );
+
+  // Successful RW2004 write with byte confirmations.
+  // The first read for each byte is discarded; the second confirms it.
+  uint8_t rw2004Reads[16];
+  for ( uint8_t i = 0; i < 8; i++ ) {
+    rw2004Reads[2 * i] = 0x00;
+    rw2004Reads[2 * i + 1] = code[i];
+  }
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw2004Reads, 16 );
+  assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW2004, false ) );
+
+  // RW2004 byte confirmation fails
+  rw2004Reads[1] ^= 0x01;
+
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  OneWire::setReadData( rw2004Reads, 16 );
+  assertEqual( -22, ibutton.writeCode( code, IBUTTON_RW2004, false ) );
+}
+
 unittest_main()
