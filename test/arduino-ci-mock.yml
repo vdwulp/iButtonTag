@@ -26,3 +26,6 @@ unittest:
     - uno
   libraries:
     - "OneWire"
+  testfiles:
+    select:
+      - "TEST_iButtonTag_mock.cpp"
