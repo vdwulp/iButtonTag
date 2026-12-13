@@ -213,8 +213,7 @@ unittest( iButtonTag_writeCode_mock ) {
 
   // Type argument outside supported range
   assertEqual( -11, ibutton.writeCode( code, -1, false ) );
-  assertEqual( -11, ibutton.writeCode(
-    code, IBUTTON_MAXWRITABLE + 1, false ) );
+  assertEqual( -11, ibutton.writeCode( code, IBUTTON_MAXWRITABLE + 1, false ) );
 
   // No tag present during automatic detection
   OneWire::clear();
@@ -257,6 +256,11 @@ unittest( iButtonTag_writeCode_mock ) {
   OneWire::setResetResult( 1 );
   OneWire::setReadData( rw1990v2Reads, 9 );
   assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V2 ) );
+
+  // RW1990 V2 write path, without detection or read-back verification
+  OneWire::clear();
+  OneWire::setResetResult( 1 );
+  assertEqual( 1, ibutton.writeCode( code, IBUTTON_RW1990V2, false ) );
 
   // Successful TM01 write, including read-back verification.
   // TM01 is non-detectable, so no type-detection response is needed.
