@@ -17,7 +17,7 @@
 
 // Constants for iButton (re)writable tag types
 #define IBUTTON_UNKNOWN     0
-#define IBUTTON_RW1990V1    1 // Models sold as RW1990, RW1990.1, ТМ08, ТМ08v2
+#define IBUTTON_RW1990V1    1 // Models sold as RW1990, RW1990.1, TM08, TM08v2
 #define IBUTTON_RW1990V2    2 // Model sold as RW1990v2, RW1990.2
 #define IBUTTON_RW2004      3 // Models sold as RW2004, TM2004
 #define IBUTTON_TM01        4 // Model sold as TM01, TM01C - Non-detectable

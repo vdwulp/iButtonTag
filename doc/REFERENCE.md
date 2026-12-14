@@ -30,7 +30,7 @@ Indicates _unknown_ iButton tag type. Returned from [detectWritableType](#detect
 
 <a id="IBUTTON_RW1990V1"></a>
 ### IBUTTON_RW1990V1
-Indicates _RW1990V1_ iButton tag type. Returned from [detectWritableType](#detectWritableType), argument to [writeCode](#writeCode). This iButton tag type includes models sold as RW1990, RW1990.1, ТМ08 and ТМ08v2.
+Indicates _RW1990V1_ iButton tag type. Returned from [detectWritableType](#detectWritableType), argument to [writeCode](#writeCode). This iButton tag type includes models sold as RW1990, RW1990.1, TM08 and TM08v2.
 
 <a id="IBUTTON_RW1990V2"></a>
 ### IBUTTON_RW1990V2
